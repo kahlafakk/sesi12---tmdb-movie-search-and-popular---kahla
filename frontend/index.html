@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Movie TMDb</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #fff0f6;
+      margin: 0;
+      color: #333;
+    }
+
+    header {
+      text-align: center;
+      padding: 20px;
+      color: #d63384;
+    }
+
+    .search {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search input {
+      padding: 8px;
+      width: 220px;
+      border-radius: 6px;
+      border: 1px solid #f3b4cc;
+    }
+
+    .search button {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      background: #d63384;
+      color: white;
+      cursor: pointer;
+    }
+
+    h2 {
+      margin: 10px 20px;
+      color: #d63384;
+    }
+
+    #movies {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      padding: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .card img,
+    .no-img {
+      width: 100%;
+      height: 230px;
+      object-fit: cover;
+      background: #eee;
+    }
+
+    .content {
+      padding: 10px;
+    }
+
+    .content h4 {
+      margin: 0 0 6px;
+      font-size: 14px;
+    }
+
+    .content p {
+      margin: 0;
+      font-size: 12px;
+      color: #666;
+    }
+
+    @media (max-width: 1100px) {
+      #movies { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 800px) {
+      #movies { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 500px) {
+      #movies { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🎀 Movie Explorer</h1>
+  <p>Popular & Search Movies</p>
+</header>
+
+<div class="search">
+  <input type="text" id="query" placeholder="Search movie...">
+  <button onclick="searchMovie()">Search</button>
+  <button onclick="loadPopular()">Popular</button>
+</div>
+
+<h2 id="title">Popular Movies</h2>
+<div id="movies"></div>
+
+<script>
+  const API = 'http://localhost:8000/api/movie';
+  const moviesEl = document.getElementById('movies');
+  const titleEl = document.getElementById('title');
+
+  function renderMovies(data) {
+    moviesEl.innerHTML = '';
+    if (!data || data.length === 0) {
+      moviesEl.innerHTML = '<p>No movies found.</p>';
+      return;
+    }
+
+    data.forEach(m => {
+      const imageSection = m.background
+        ? `<img src="https://image.tmdb.org/t/p/w500${m.background}">`
+        : `<div class="no-img"></div>`;
+
+      const overview = m.overview
+        ? m.overview.split('.')[0] + '.'
+        : '';
+
+      moviesEl.innerHTML += `
+        <div class="card">
+          ${imageSection}
+          <div class="content">
+            <h4>${m.title}</h4>
+            <p>${overview}</p>
+          </div>
+        </div>
+      `;
+    });
+  }
+
+  async function loadPopular() {
+    titleEl.textContent = 'Popular Movies';
+    const res = await fetch(API + '/popular');
+    const data = await res.json();
+    renderMovies(data);
+  }
+
+  async function searchMovie() {
+    const q = document.getElementById('query').value;
+    if (!q) return;
+    titleEl.textContent = 'Search Result';
+    const res = await fetch(API + '?query=' + q);
+    const data = await res.json();
+    renderMovies(data);
+  }
+
+  loadPopular();
+</script>
+
+</body>
+</html>
